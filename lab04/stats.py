@@ -1,63 +1,56 @@
-def parse_record(line: str):
-    parse_list = line.split(';')
-    if str(line) == line:
+from math import isfinite
 
-        if len(parse_list) != 3:
-            raise ValueError('Полей не ровно 3')
 
-        if not parse_list[0]:
-            raise ValueError('Поле города пустое')
+def parse_record(line: str) -> dict:
+    parts = line.split(";")
+    if len(parts) != 3:
+        raise ValueError("В записи должно быть три поля")
 
-        if not parse_list[-1]:
-            raise ValueError('Поле даты пустое')
+    city, raw_temp, date = [part.strip() for part in parts]
+    if not city or not date:
+        raise ValueError("В записи пропущен город или дата")
+    try:
+        temperature = float(raw_temp.replace(",", "."))
+    except ValueError as error:
+        raise ValueError("Температура должна быть числом") from error
+    if not isfinite(temperature):
+        raise ValueError("Температура должна быть конечным числом")
 
-        try:
-            parse_list[1] = float(parse_list[1])
-        except ValueError:
-            raise ValueError('Температура не является числом')
+    return {"city": city, "temperature": temperature, "date": date}
 
-        return {"city": parse_list[0].replace(' ',''), "temperature": parse_list[1], "date": parse_list[2]}
-    else:
-        raise ValueError('Передаётся не строчка')
 
-def read_valid(line_list: list):
-    parsed_list = []
-    for line in line_list:
+def read_valid(lines: list[str]) -> list[dict]:
+    records = []
+    for line in lines:
         if not line.strip():
             continue
         try:
-            parsed_dictionary = parse_record(line)
-            parsed_list.append(parsed_dictionary)
+            records.append(parse_record(line))
         except ValueError:
-            pass
-    return parsed_list
+            continue
+    return records
 
 
-def average_by_city(records: list):
-    city_stats = {}
+def _city_means(records):
+    totals = {}
+    counts = {}
     for record in records:
-        city = record.get('city')
-        temp = record.get('temperature')
+        city = record.get("city")
+        temp = record.get("temperature")
         if city is None or temp is None:
             continue
-        if city not in city_stats:
-            city_stats[city] = [0.0, 0]
-        city_stats[city][0] += temp
-        city_stats[city][1] += 1
-
-    average_dct = {}
-    for city in city_stats:
-        total_temp = city_stats[city][0]
-        count = city_stats[city][1]
-        average_dct[city] = total_temp / count
-    return average_dct
+        totals[city] = totals.get(city, 0) + temp
+        counts[city] = counts.get(city, 0) + 1
+    return {city: total / counts[city] for city, total in totals.items()}
 
 
-def warmest_city(records: list):
-    averages = average_by_city(records)
-    if not averages:
-        pass
-    else:
-        max_temp = max(averages.values())
-        candidates = [city for city, temp in averages.items() if temp == max_temp]
-        return min(candidates)
+def average_by_city(records: list[dict]) -> dict:
+    return {city: round(mean, 1) for city, mean in _city_means(records).items()}
+
+
+def warmest_city(records: list[dict]) -> str:
+    means = _city_means(records)
+    if not means:
+        return ""
+    highest = max(means.values())
+    return min(city for city in means if means[city] == highest)

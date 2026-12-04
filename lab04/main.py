@@ -11,7 +11,7 @@ error_count = len(non_empty_lines) - parsed_count
 
 warmest = warmest_city(valid_records)
 averages = average_by_city(valid_records)
-warmest_temp = averages[warmest]
+warmest_temp = averages.get(warmest, 0.0)
 
 print(parsed_count)
 print(error_count)
