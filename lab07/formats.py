@@ -30,7 +30,7 @@ def _parse_value(raw: str):
     except ValueError:
         pass
     try:
-        return float(s)
+        return float(s.replace(",", "."))
     except ValueError:
         pass
     return s
@@ -55,10 +55,7 @@ def parse_settings(lines: list[str]) -> dict:
         key = line[:colon_pos].strip()
         value_part = line[colon_pos + 1:].strip()
         if value_part:
-            if "," in value_part:
-                result[key] = [_parse_value(v) for v in value_part.split(",")]
-            else:
-                result[key] = _parse_value(value_part)
+            result[key] = _parse_value(value_part)
             i += 1
         else:
             lst = []
