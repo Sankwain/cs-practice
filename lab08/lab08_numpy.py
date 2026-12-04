@@ -91,6 +91,7 @@ small_matrix[1:, 1:] = 9
 print("small_matrix после изменения:\n", small_matrix)
 print()
 
+# Копия нужна, чтобы замена по срезу сохранила исходный hours.
 changed_hours = hours.copy()
 changed_hours[2:5] = 99
 changed_hours[::2] = -1
@@ -109,6 +110,7 @@ print()
 # Задание 6. Изменение формы
 
 numbers = np.arange(0, 12)
+# В таблице 3 × 4 ровно 12 мест, а для формы 5 × 3 нужно 15 элементов.
 table = numbers.reshape(3, 4)
 transposed = table.T
 
